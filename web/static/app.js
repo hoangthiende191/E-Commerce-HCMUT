@@ -65,7 +65,7 @@ function renderDashNav() {
   if (!state.access) { nav.append(h('div', { class: 'nav-empty', text: 'Connect to unlock dashboards' })); return; }
   if (!visibleDashboards().length) { nav.append(h('div', { class: 'nav-empty', text: 'No dashboards for this account' })); return; }
   nav.append(...visibleDashboards().map(x => h('button', { class: 'nav-item', 'data-dash': x.id, title: STATUS[x.status][0], onclick: () => openDash(x.id) },
-    h('span', { class: 'ic emoji', text: x.icon }), h('span', { class: 'nav-txt', text: x.title }), h('span', { class: 'sd ' + x.status }))));
+    h('span', { class: 'nav-txt', text: x.title }), h('span', { class: 'sd ' + x.status }))));
   document.querySelectorAll('#dash-nav [data-dash]').forEach(b => b.classList.toggle('active', !$('view-dash').hidden && b.dataset.dash === state.dash));
 }
 
@@ -122,17 +122,17 @@ async function renderConnect() {
     } catch (e) { err.textContent = e.message; err.hidden = false; }
     btn.disabled = false; btn.textContent = 'Connect';
   });
-  const feat = (icon, t, x) => h('div', { class: 'feat' }, h('span', { class: 'emoji', text: icon }), h('div', {}, h('b', { text: t }), h('p', { text: x })));
+  const feat = (t, x) => h('div', { class: 'feat' }, h('div', {}, h('b', { text: t }), h('p', { text: x })));
   root.append(h('div', { class: 'connect' },
     h('div', { class: 'intro' },
       h('div', { class: 'eyebrow', text: 'H&M E-Commerce Analytics' }),
       h('h1', { text: 'Turn H&M sales data into clear insights' }),
       h('p', { class: 'lead', text: 'Interactive dashboards built on the star_schema data warehouse. Explore revenue, products and customers, all powered by live PostgreSQL queries.' }),
       h('div', { class: 'feats' },
-        feat('📈', 'Sales overview', 'Key metrics, monthly and daily trends, Store vs Online share.'),
-        feat('🧥', 'Product performance', 'Best-selling product groups, types and individual items.'),
-        feat('👥', 'Customer segments', 'Age groups, club membership, purchase frequency, top spenders.'),
-        feat('🔎', 'Sales explorer', 'Slice sales by any dimension: time, channel, age, product.')),
+        feat('Sales overview', 'Key metrics, monthly and daily trends, Store vs Online share.'),
+        feat('Product performance', 'Best-selling product groups, types and individual items.'),
+        feat('Customer segments', 'Age groups, club membership, purchase frequency, top spenders.'),
+        feat('Sales explorer', 'Slice sales by any dimension: time, channel, age, product.')),
       h('p', { class: 'intro-foot' }, ico('lock'), h('span', { text: 'Role-based access: each account only sees the data its PostgreSQL role is granted.' }))),
     form));
 }
@@ -157,7 +157,6 @@ function renderAccess() {
 
   const dcards = dashes.length
     ? h('div', { class: 'dgrid' }, dashes.map(d => h('div', { class: 'dcard s-' + d.status },
-      h('div', { class: 'row' }, h('span', { class: 'emoji', text: d.icon })),
       h('h3', { text: d.title }),
       h('p', { class: 'muted small', text: d.desc }),
       h('div', { class: 'go' }, h('button', { class: 'btn primary', onclick: () => openDash(d.id) }, 'Open dashboard', ico('arrow'))))))
@@ -214,7 +213,7 @@ function renderDash() {
   const pbixHost = h('div');
   const apply = () => { loadAll(d, acc, grid, true); renderPbixSection(pbixHost, d.pbix_page); };
   const controls = d.controls.length ? h('div', { class: 'controls' }, inputs, h('button', { class: 'btn primary', onclick: apply }, 'Apply')) : null;
-  root.append(...[pageHead('Dashboard', [h('span', { class: 'emoji', text: d.icon }), h('span', { text: d.title }), badge(acc.status)], d.desc),
+  root.append(...[pageHead('Dashboard', [h('span', { text: d.title }), badge(acc.status)], d.desc),
     controls, grid, pbixHost].filter(Boolean));
   loadAll(d, acc, grid, false);
   renderPbixSection(pbixHost, d.pbix_page);
