@@ -16,7 +16,7 @@ def recovery():
     # Database used for recovery
     RECOVERY_DB = "hm-ecommerce-recovery"
     # Change this link
-    BACKUP_FILE = ROOT / "backups" / "hm-ecommerce_20260927_230941.dump" 
+    BACKUP_FILE = ROOT / "backups" / "hm-ecommerce_20261210_203329.dump" 
     if not BACKUP_FILE.exists():
         raise FileNotFoundError(
             f"Backup file not found: {BACKUP_FILE}"
@@ -47,15 +47,15 @@ def recovery():
     print(f"Recovery DB  : {RECOVERY_DB}")
 
 
-    try:
-        subprocess.run(
-            command,
-            env=env,
-            check=True
-        )
+    result = subprocess.run(command, env=env, capture_output=True, text=True)
+    errors = [line for line in result.stderr.splitlines()
+                if line.startswith("pg_restore: error:") and "transaction_timeout" not in line]
+
+    if result.returncode != 0 and errors:
+        print(result.stderr)
+        print("\nRecovery failed.")
+    else:
         print("\nRecovery completed successfully.")
 
-    except subprocess.CalledProcessError as e:
-
-        print("\nRecovery failed.")
-        print(e)
+if __name__ == "__main__":
+    recovery()

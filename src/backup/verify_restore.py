@@ -85,13 +85,14 @@ def get_sample(conn, schema, table, order_col):
 def run_representative_query(conn):
     with conn.cursor() as cur:
         cur.execute("""
-            SELECT c.customer_id, a.prod_name, SUM(ct.price * ct.quantity) AS total_revenue
+            SELECT c.customer_id, p.prod_name, SUM(ct.price * ct.quantity) AS total_revenue
             FROM public."transaction" AS t
             JOIN public.customer AS c ON t.customer_id = c.customer_id
             JOIN public.contains AS ct ON t.transaction_id = ct.transaction_id
             JOIN public.article AS a ON ct.article_id = a.article_id
-            GROUP BY c.customer_id, a.prod_name
-            ORDER BY total_revenue DESC, c.customer_id, a.prod_name
+            JOIN public.product AS p ON a.product_code = p.product_code
+            GROUP BY c.customer_id, p.prod_name
+            ORDER BY total_revenue DESC, c.customer_id, p.prod_name
             LIMIT 10
         """)
         return cur.fetchall()
